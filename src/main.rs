@@ -49,9 +49,15 @@ fn main() {
         "easy" => {
             match config.day {
                 1 => day_1::easy(config.input.as_path()),
-                _ => todo!(),
+                _ => todo!()
             }
-        }
+        },
+        "hard" => {
+            match config.day {
+                1 => day_1::hard(config.input.as_path()),
+                _ => todo!()
+            }
+        },
         _ => todo!()
     }
 
