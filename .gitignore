@@ -1,1 +1,8 @@
-/target
+# Jetbrains stuff
+.idea
+
+# MacOS stuff
+.DS_Store/
+
+# Artefacts
+target/

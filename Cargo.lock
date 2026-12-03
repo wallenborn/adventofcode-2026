@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "adventofcode-2026"
-version = "0.1.0"
+name = "adventofcode"
+version = "2026.0.0"
