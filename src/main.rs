@@ -45,20 +45,18 @@ fn main() {
         config.input.display()
     );
 
-    match config.level.as_str() {
-        "easy" => {
-            match config.day {
-                1 => day_1::easy(config.input.as_path()),
-                _ => todo!()
-            }
-        },
-        "hard" => {
-            match config.day {
-                1 => day_1::hard(config.input.as_path()),
-                _ => todo!()
-            }
-        },
-        _ => todo!()
-    }
+    let input = std::fs::read_to_string(&config.input).unwrap_or_else(|e| {
+        eprintln!("error: cannot read {}: {e}", config.input.display());
+        process::exit(1);
+    });
 
+    let result = match (config.day, config.level.as_str()) {
+        (1, "easy") => day_1::easy(&input),
+        (1, "hard") => day_1::hard(&input),
+        (day, level) => {
+            eprintln!("error: no solution for day {day}, level {level}");
+            process::exit(2);
+        }
+    };
+    println!("Result is {result}");
 }
