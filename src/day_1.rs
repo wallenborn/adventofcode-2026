@@ -32,20 +32,20 @@ mod tests {
 
     #[test]
     fn easy_example() {
-        assert_eq!(easy(include_str!("../01_easy_test.txt")), 186276);
+        assert_eq!(easy(include_str!("../inputs/01/easy_example.txt")), 186276);
     }
 
     #[test]
     fn easy_input() {
-        assert_eq!(easy(include_str!("../01_easy_input.txt")), 108962172);
+        assert_eq!(easy(include_str!("../inputs/01/easy_input.txt")), 108962172);
     }
     #[test]
     fn hard_example() {
-        assert_eq!(hard(include_str!("../01_hard_test.txt")), 193050);
+        assert_eq!(hard(include_str!("../inputs/01/hard_example.txt")), 193050);
     }
 
     #[test]
     fn hard_input() {
-        assert_eq!(hard(include_str!("../01_hard_input.txt")), 7919340);
+        assert_eq!(hard(include_str!("../inputs/01/hard_input.txt")), 7919340);
     }
 }

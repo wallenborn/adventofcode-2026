@@ -9,13 +9,12 @@ use std::process;
 struct Config {
     day: u8,
     level: String,
-    input: PathBuf,
 }
 
 impl Config {
     fn parse(args: &[String]) -> Result<Config, String> {
-        let [day, level, input] = args else {
-            return Err(format!("expected 3 arguments, got {}", args.len()));
+        let [day, level] = args else {
+            return Err(format!("expected 2 arguments, got {}", args.len()));
         };
 
         let day = day
@@ -25,8 +24,11 @@ impl Config {
         Ok(Config {
             day,
             level: level.clone(),
-            input: PathBuf::from(input),
         })
+    }
+
+    fn input(&self) -> PathBuf {
+        PathBuf::from(format!("inputs/{:02}/{}_input.txt", self.day, self.level))
     }
 }
 
@@ -35,19 +37,21 @@ fn main() {
 
     let config = Config::parse(&args).unwrap_or_else(|e| {
         eprintln!("error: {e}");
-        eprintln!("usage: cargo run -- <day> <level> <input-file>");
+        eprintln!("usage: cargo run -- <day> <level>");
         process::exit(2);
     });
+
+    let input_path = config.input();
 
     println!(
         "day {:02}, level {}, input {}",
         config.day,
         config.level,
-        config.input.display()
+        input_path.display()
     );
 
-    let input = std::fs::read_to_string(&config.input).unwrap_or_else(|e| {
-        eprintln!("error: cannot read {}: {e}", config.input.display());
+    let input = std::fs::read_to_string(&input_path).unwrap_or_else(|e| {
+        eprintln!("error: cannot read {}: {e}", input_path.display());
         process::exit(1);
     });
 

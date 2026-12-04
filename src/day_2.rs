@@ -71,41 +71,41 @@ mod tests {
 
     #[test]
     fn easy_example_1() {
-        assert_eq!(easy(include_str!("../02_easy_test_1.txt")), 11);
+        assert_eq!(easy(include_str!("../inputs/02/easy_example_1.txt")), 11);
     }
 
     #[test]
     fn easy_example_2() {
-        assert_eq!(easy(include_str!("../02_easy_test_2.txt")), 30);
+        assert_eq!(easy(include_str!("../inputs/02/easy_example_2.txt")), 30);
     }
 
     #[test]
     fn easy_example_3() {
-        assert_eq!(easy(include_str!("../02_easy_test_3.txt")), 35);
+        assert_eq!(easy(include_str!("../inputs/02/easy_example_3.txt")), 35);
     }
 
     #[test]
     fn easy_input() {
-        assert_eq!(easy(include_str!("../02_easy_input.txt")), 3362);
+        assert_eq!(easy(include_str!("../inputs/02/easy_input.txt")), 3362);
     }
 
     #[test]
     fn hard_example_1() {
-        assert_eq!(hard(include_str!("../02_hard_test_1.txt")), 33);
+        assert_eq!(hard(include_str!("../inputs/02/hard_example_1.txt")), 33);
     }
 
     #[test]
     fn hard_example_2() {
-        assert_eq!(hard(include_str!("../02_hard_test_2.txt")), 55);
+        assert_eq!(hard(include_str!("../inputs/02/hard_example_2.txt")), 55);
     }
 
     #[test]
     fn hard_example_3() {
-        assert_eq!(hard(include_str!("../02_hard_test_3.txt")), 103);
+        assert_eq!(hard(include_str!("../inputs/02/hard_example_3.txt")), 103);
     }
 
     #[test]
     fn hard_input() {
-        assert_eq!(hard(include_str!("../02_hard_input.txt")), 5509);
+        assert_eq!(hard(include_str!("../inputs/02/hard_input.txt")), 5509);
     }
 }
