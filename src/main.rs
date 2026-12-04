@@ -1,4 +1,5 @@
 mod day_1;
+mod day_2;
 
 use std::env;
 use std::path::PathBuf;
@@ -53,6 +54,8 @@ fn main() {
     let result = match (config.day, config.level.as_str()) {
         (1, "easy") => day_1::easy(&input),
         (1, "hard") => day_1::hard(&input),
+        (2, "easy") => day_2::easy(&input),
+        (2, "hard") => day_2::hard(&input),
         (day, level) => {
             eprintln!("error: no solution for day {day}, level {level}");
             process::exit(2);
