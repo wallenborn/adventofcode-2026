@@ -1,69 +1,57 @@
-
-const WAYPOINTS: &'static str = "roygbv";
+const WAYPOINTS: &str = "roygbv";
 
 pub fn easy(input: &str) -> u64 {
-    let mut pos: usize = 0; // start at red waypoint
-    let mut steps: usize = 0;
-    for line in input.lines() {
-        line.chars().for_each(|c| {
-            let idx = position(c);
-            //print!("{}: pos {}, idx {}", c, pos, idx);
-            if pos < idx {
-                steps += idx - pos;
-                pos = idx;
-            } else {
-                steps += WAYPOINTS.len() + idx - pos;
-                pos = idx;
-            }
-            //println!(" steps {}", steps);
-        })
-    }
-    steps as u64
+    walk(input.lines())
 }
 
 pub fn hard(input: &str) -> u64 {
+    walk(input.lines().map(rearranged))
+}
+
+/// Steps taken while following the waypoints of each line in order, starting
+/// from red (position 0).
+fn walk<I, L>(lines: I) -> u64
+where
+    I: Iterator<Item = L>,
+    L: AsRef<str>,
+{
     let mut pos: usize = 0; // start at red waypoint
     let mut steps: usize = 0;
-    for line in input.lines() {
-        let rearranged  = rearranged(line);
-        rearranged.chars().for_each(|c| {
+    for line in lines {
+        let line: &str = line.as_ref();
+        for c in line.chars() {
             let idx = position(c);
-            //print!("{}: pos {}, idx {}", c, pos, idx);
-            if pos < idx {
-                steps += idx - pos;
-                pos = idx;
+            steps += if pos < idx {
+                idx - pos
             } else {
-                steps += WAYPOINTS.len() + idx - pos;
-                pos = idx;
-            }
-            //println!(" steps {}", steps);
-        })
+                WAYPOINTS.len() + idx - pos
+            };
+            pos = idx;
+        }
     }
     steps as u64
 }
 
+/// Rearranges a line into the hard level's order: red first, then the
+/// remaining waypoints in reverse (`r`, `v`, `b`, `g`, `y`, `o`).
 fn rearranged(line: &str) -> String {
-    let points = WAYPOINTS.chars().collect::<Vec<char>>();
-    let reverse: Vec<char> = WAYPOINTS.chars().rev().collect();
-    let mut order: Vec<char> = Vec::new();
-    order.push(points[0]);
-    for c in &reverse[0..=4] {
-        order.push(*c);
-    }
-    //println!("{:?}", order);
-    let mut r = String::new();
+    let waypoints: Vec<char> = WAYPOINTS.chars().collect();
+    let order = std::iter::once(waypoints[0]).chain(waypoints[1..].iter().rev().copied());
+
+    let mut out = String::new();
     for wp in order {
-        let n = line.chars().filter(|c| *c == wp).count();
-        r = r + &*wp.to_string().repeat(n)
+        let n = line.chars().filter(|&c| c == wp).count();
+        out.extend(std::iter::repeat(wp).take(n));
     }
-    println!("{:?}", r);
-    r
+    out
 }
 
 fn position(candidate: char) -> usize {
-    WAYPOINTS.chars().position(|c| c == candidate).unwrap()
+    WAYPOINTS
+        .chars()
+        .position(|c| c == candidate)
+        .expect("waypoint must be one of WAYPOINTS")
 }
-
 
 #[cfg(test)]
 mod tests {
