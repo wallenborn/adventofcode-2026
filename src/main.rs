@@ -1,6 +1,7 @@
 mod day_1;
 mod day_2;
 mod day_3;
+mod day_4;
 
 use std::env;
 use std::path::PathBuf;
@@ -63,6 +64,8 @@ fn main() {
         (2, "hard") => day_2::hard(&input),
         (3, "easy") => day_3::easy(&input),
         (3, "hard") => day_3::hard(&input),
+        (4, "easy") => day_4::easy(&input),
+        (4, "hard") => day_4::hard(&input),
         (day, level) => {
             eprintln!("error: no solution for day {day}, level {level}");
             process::exit(2);
