@@ -1,6 +1,9 @@
 # Advent of Code 2026
 
+Puzzle from: https://adventofcode.com/2026/
+
 Rust solutions, one module per day.
+
 
 ## Layout
 
