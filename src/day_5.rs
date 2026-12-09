@@ -1,165 +1,124 @@
 use std::collections::HashSet;
 
+/// One puzzle operation: a numeric transformation applied to the value so far.
+type Op = Box<dyn Fn(i64) -> i64>;
+
+/// Hard's rule: values must stay within four digits, so the walk stops above 9999.
+const FOUR_DIGIT_LIMIT: i64 = 9999;
+
+/// Sum of every distinct value reachable by applying the ops at most three times.
 pub fn easy(input: &str) -> u64 {
-    let line: String = input.lines().collect();
-    let codes = parse_brackets(&line);
-    let ops: Vec<_> = codes.iter().map(|c| make_op(c)).collect();
-    let mut all_results = vec![];
-    all_results.append(&mut run_no_op(&ops));
-    all_results.append(&mut run_one_op(&ops));
-    all_results.append(&mut run_two_ops(&ops));
-    all_results.append(&mut run_three_ops(&ops));
-    distinct(&*all_results).iter().sum::<i64>() as u64
+    let ops = ops_from(input);
+    let mut results = HashSet::new();
+    walk_up_to(&ops, &mut results, 0, 3);
+    results.iter().sum::<i64>() as u64
 }
 
-
-
+/// Sum of every distinct value reachable by applying the ops any number of
+/// times, always staying inside the four-digit range.
 pub fn hard(input: &str) -> u64 {
-    let line: String = input.lines().collect();
-    let codes = parse_brackets(&line);
-    let ops: Vec<_> = codes.iter().map(|c| make_op(c)).collect();
-    let mut all_results = HashSet::new();
-    run_all_ops(&ops, &mut all_results, 0 as i64);
-    all_results.iter().sum::<i64>() as u64
+    let ops = ops_from(input);
+    let mut results = HashSet::new();
+    walk_within_range(&ops, &mut results, 0);
+    results.iter().sum::<i64>() as u64
 }
 
-
-fn run_no_op(_ops: &Vec<Box<dyn Fn(i64) -> i64>>) -> Vec<i64> {
-    vec![0]
-}
-
-fn run_one_op(ops: &Vec<Box<dyn Fn(i64) -> i64>>) -> Vec<i64> {
-    ops.iter().map(|op| op(0)).collect()
-}
-
-fn run_two_ops(ops: &Vec<Box<dyn Fn(i64) -> i64>>) -> Vec<i64> {
-    let mut results = vec![];
-    for o1 in ops.iter() {
-        for o2 in ops.iter() {
-            results.push(o2(o1(0)))
-        }
-    }
-    results
-}
-
-fn run_three_ops(ops: &Vec<Box<dyn Fn(i64) -> i64>>) -> Vec<i64> {
-    let mut results = vec![];
-    for o1 in ops.iter() {
-        for o2 in ops.iter() {
-            for o3 in ops.iter() {
-                results.push(o3(o2(o1(0))))
-            }
-        }
-    }
-    results
-}
-
-fn run_all_ops(ops: &Vec<Box<dyn Fn(i64) -> i64>>, results: &mut HashSet<i64>, current: i64) {
-    // Recursion stop conditions: stop if we have more than 4 digits
-    // or if we have already seen this number
-    if results.contains(&current) || current > 9999 {
+/// Record every value reachable from `value` in at most `ops_left` further op
+/// applications. A value seen before is still explored: it may have been reached
+/// at a shallower depth, with more budget left than the earlier visit had.
+fn walk_up_to(ops: &[Op], results: &mut HashSet<i64>, value: i64, ops_left: usize) {
+    results.insert(value);
+    if ops_left == 0 {
         return;
     }
-    // Record this result
-    results.insert(current);
-    // And do recursion for each operation on the list
     for op in ops {
-        let next = op(current);
-        run_all_ops(ops, results, next);
+        walk_up_to(ops, results, op(value), ops_left - 1);
     }
 }
 
-
-fn distinct(v: &[i64]) -> Vec<i64> {
-    let mut seen = HashSet::new();
-    v.iter().copied().filter(|x| seen.insert(*x)).collect()
+/// Record every value reachable from `value` by applying ops repeatedly, and
+/// return once the value leaves the four-digit range or has already been seen.
+/// A revisit is a dead end: what follows a value is deterministic, so whatever
+/// lies below an already-recorded value is recorded too.
+fn walk_within_range(ops: &[Op], results: &mut HashSet<i64>, value: i64) {
+    if value > FOUR_DIGIT_LIMIT || !results.insert(value) {
+        return;
+    }
+    for op in ops {
+        walk_within_range(ops, results, op(value));
+    }
 }
 
-fn make_op(token: &str) -> Box<dyn Fn(i64) -> i64> {
-    if token.contains("->") {
-        let (from, to) = token.split_once("->").unwrap();
-        let f = from.parse::<i64>().unwrap();
-        let t = to.parse::<i64>().unwrap();
-        Some(Box::new(make_replace(f, t))).unwrap()
+/// The op list the input spells out, in the order it spells it out.
+fn ops_from(input: &str) -> Vec<Op> {
+    let line: String = input.lines().collect();
+    parse_brackets(&line).into_iter().map(make_op).collect()
+}
+
+fn make_op(token: &str) -> Op {
+    if let Some((from, to)) = token.split_once("->") {
+        Box::new(make_replace(from.parse().unwrap(), to.parse().unwrap()))
     } else if token == "oct" {
-        Some(Box::new(make_octal())).unwrap()
+        Box::new(make_octal())
     } else if token == "bksp" {
-        Some(Box::new(make_backspace())).unwrap()
+        Box::new(make_backspace())
     } else if let Some(rest) = token.strip_prefix('*') {
-        let n: i64 = rest.parse().ok().unwrap();
-        Some(Box::new(make_multiply(n))).unwrap()
+        Box::new(make_multiply(rest.parse().unwrap()))
     } else if let Some(rest) = token.strip_prefix('/') {
-        let n: i64 = rest.parse().ok().filter(|&n| n != 0).unwrap();
-        Some(Box::new(make_divide(n))).unwrap()
+        let divisor: i64 = rest.parse().ok().filter(|&n| n != 0).unwrap();
+        Box::new(make_divide(divisor))
     } else {
-        let n: i64 = token.parse().ok().unwrap();
-        Some(Box::new(make_concat(n))).unwrap()
+        Box::new(make_concat(token.parse().unwrap()))
     }
 }
 
 fn parse_brackets(s: &str) -> Vec<&str> {
     s.split('[')
         .skip(1)
-        .filter_map(|part| part.split(']').next().filter(|_| part.contains(']')))
+        .filter_map(|part| part.split_once(']'))
+        .map(|(token, _)| token)
         .collect()
 }
 
 fn make_add_one() -> impl Fn(i64) -> i64 {
-    let add_one = |x: i64| x + 1;
-    add_one
+    |x: i64| x + 1
 }
 
 fn make_concat(parameter: i64) -> impl Fn(i64) -> i64 {
     let p_string: String = parameter.to_string();
-    let fun = move |x: i64| -> i64 {
-        let s = x.to_string();
-        let t = s + &p_string;
-        t.parse::<i64>().unwrap()
-    };
-    fun
+    move |x: i64| -> i64 { (x.to_string() + &p_string).parse::<i64>().unwrap() }
 }
 
 fn make_multiply(parameter: i64) -> impl Fn(i64) -> i64 {
-    let fun = move |x: i64| -> i64 {
-        x * parameter
-    };
-    fun
+    move |x: i64| -> i64 { x * parameter }
 }
 
 fn make_divide(parameter: i64) -> impl Fn(i64) -> i64 {
-    let fun = move |x: i64| -> i64 {
-        x / parameter
-    };
-    fun
+    move |x: i64| -> i64 { x / parameter }
 }
 
 fn make_replace(from: i64, to: i64) -> impl Fn(i64) -> i64 {
     let from_str: String = from.to_string();
     let to_str: String = to.to_string();
-    let fun = move |x: i64| -> i64 {
-        let s = x.to_string();
-        let t = s.replace(&from_str, &to_str);
-        t.parse::<i64>().unwrap()
-    };
-    fun
+    move |x: i64| -> i64 {
+        x.to_string()
+            .replace(&from_str, &to_str)
+            .parse::<i64>()
+            .unwrap()
+    }
 }
 
 fn make_octal() -> impl Fn(i64) -> i64 {
-    let fun = move |x: i64| -> i64 {
-        format!("{x:o}").parse::<i64>().unwrap()
-    };
-    fun
+    move |x: i64| -> i64 { format!("{x:o}").parse::<i64>().unwrap() }
 }
 
 fn make_backspace() -> impl Fn(i64) -> i64 {
-    let fun = move |x: i64| -> i64 {
+    move |x: i64| -> i64 {
         let mut s: String = x.to_string();
         s.pop();
         s.parse::<i64>().unwrap_or(0)
-    };
-    fun
+    }
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -204,7 +163,6 @@ mod tests {
         assert_eq!(make_octal()(42), 52);
     }
 
-
     #[test]
     fn can_make_backspace() {
         assert_eq!(make_backspace()(0), 0);
@@ -225,8 +183,6 @@ mod tests {
         assert_eq!(op(1), 12);
     }
 
-
-
     #[test]
     fn easy_example() {
         assert_eq!(easy(include_str!("../inputs/05/easy_example.txt")), 4268);
@@ -239,7 +195,10 @@ mod tests {
 
     #[test]
     fn hard_example() {
-        assert_eq!(hard(include_str!("../inputs/05/hard_example.txt")), 35332647);
+        assert_eq!(
+            hard(include_str!("../inputs/05/hard_example.txt")),
+            35332647
+        );
     }
 
     #[test]
