@@ -1,0 +1,1 @@
+easy_input.txt[9] [*9] [/2] [1->9] [oct] [bksp]
